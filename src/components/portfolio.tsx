@@ -9,6 +9,7 @@ import { LanguageProvider, useLanguage } from './language';
 import { SiteHeader, ContactLinks } from './navigation';
 import { Arrow, FolderGraphic, SelectionFrame } from './graphics';
 import { ProjectSection } from './projects';
+import { SkillIcon } from './skill-icon';
 
 function SectionMeta({ label, dark = false }: { label?: string; dark?: boolean }) {
   const { t } = useLanguage();
@@ -53,7 +54,7 @@ export function SkillsSection() {
     <h3>{t(copy.toolkit)} <span aria-hidden="true">↗</span></h3>
     {(Object.keys(skillGroups) as Skill['group'][]).map(group => {
       const items = skills.filter(skill => skill.visible && skill.group === group).sort((a,b) => a.order-b.order);
-      return items.length > 0 && <div className="skill-row" key={group}><h4>{t(skillGroups[group])}</h4><p dir="ltr">{items.map(skill => <span key={skill.id}>{skill.name}</span>)}</p></div>;
+      return items.length > 0 && <div className="skill-row" key={group}><h4>{t(skillGroups[group])}</h4><ul className="skill-list" dir="ltr">{items.map(skill => <li className="skill-item" key={skill.id}>{skill.icon && <SkillIcon icon={skill.icon} />}<span>{skill.name}</span></li>)}</ul></div>;
     })}
     <p className="toolkit-note">{t(copy.toolkitNote)}</p>
   </div>;
