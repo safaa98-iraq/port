@@ -73,7 +73,7 @@ i { font-family: var(--font-serif); font-weight: 400; }
 .intro-frame h2 i { font-size: 1.12em; }
 .inline-folder { color: var(--color-ink); width: 1em; display: inline-block; vertical-align: -.07em; margin-inline-start: .17em; }
 .intro-visual { grid-column: span 4; padding-inline-start: 10px; }
-.intro-visual img { width: 100%; height: auto; }
+.intro-visual img { width: 100%; height: auto; max-height: 430px; object-fit: contain; }
 .visual-caption { display: flex; justify-content: space-between; font-size: 11px; color: var(--color-muted); margin-top: 10px; }
 .intro-bottom { display: flex; justify-content: space-between; gap: 24px; color: var(--color-muted); font-size: var(--text-small); }
 .contact-links { display: flex; flex-wrap: wrap; gap: 15px 32px; }

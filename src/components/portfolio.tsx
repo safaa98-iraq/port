@@ -41,7 +41,7 @@ export function IntroSection() {
     <SectionMeta />
     <div className="intro-grid">
       <SelectionFrame className="intro-frame"><h2 id="intro-title">{t(profile.intro.first)}<br />{t(profile.intro.second)}<br /><i>{t(profile.intro.emphasis)}</i> <FolderGraphic className="inline-folder" /></h2></SelectionFrame>
-      {profile.introVisual && <div className="intro-visual"><Image src={profile.introVisual} width={520} height={500} alt={t(profile.introVisualAlt)} loading="lazy" /><span className="visual-caption">{t(copy.welcome)} <span aria-hidden="true">↖</span></span></div>}
+      {profile.introVisual && <div className="intro-visual"><Image src={profile.introVisual} width={profile.introVisualWidth} height={profile.introVisualHeight} alt={t(profile.introVisualAlt)} loading="lazy" /><span className="visual-caption">{t(copy.welcome)} <span aria-hidden="true">↖</span></span></div>}
     </div>
     <div className="intro-bottom"><span>{t(profile.name)}</span><ContactLinks /><span>{t(profile.title)}</span></div>
   </section>;

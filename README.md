@@ -28,7 +28,7 @@ npm run build
 - `src/data/projects.ts`: المشاريع والتصنيفات. `src/data/types.ts` يعرّف الحقول وأنواع التخطيط.
 - `src/data/copy.ts` و`navigation.ts`: النصوص والقوائم باللغتين. إذا غاب النص العربي يظهر النص الإنجليزي الاحتياطي.
 - `src/styles/tokens.css`: الألوان والخطوط والمسافات والأحجام وزوايا المجلد والمعرض.
-- `public/images/decor/retro-computer.svg`: رسم أصلي للحاسوب، يمكن استبداله بتغيير `introVisual` ووصفه في `profile.ts`.
+- `public/images/decor/amiga-computer.webp`: صورة حاسوب Amiga التي قدمتها بعد إزالة الخلفية، بنسخة WebP خفيفة تدعم الشفافية. أصل PNG الشفاف محفوظ بجانبها. يمكن الاستبدال بتغيير `introVisual` و`introVisualWidth` و`introVisualHeight` والوصف في `profile.ts`. الرسم السابق `retro-computer.svg` ما زال متاحًا كأصل اختياري.
 
 الإنجليزية متاحة في `/` والعربية في `/ar/`. المبدّل ينتقل بين المسارات ويحافظ على المشروع المفتوح. أسماء التقنيات باتجاه LTR والصور لا تُقلب. عند تغيير `defaultLanguage` يتغير محتوى المسار الرئيسي؛ تبقى المسارات الصريحة متاحة.
 
