@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 500" fill="none">
+  <title>Original vintage desktop computer illustration</title>
+  <path d="m82 326 273-24 112 64-280 40Z" fill="#bbbcb5" stroke="#111" stroke-width="2"/>
+  <path d="M82 326v48l105 65v-33Z" fill="#888a83" stroke="#111" stroke-width="2"/>
+  <path d="m187 406 280-40v45l-280 28Z" fill="#a5a79e" stroke="#111" stroke-width="2"/>
+  <path d="m114 50 253-28 87 49-258 32Z" fill="#e1e2d7" stroke="#111" stroke-width="2"/>
+  <path d="m367 22 87 49v240l-83-39Z" fill="#999c91" stroke="#111" stroke-width="2"/>
+  <path d="m114 50 257 30v232l-257-40Z" fill="#cbcdc1" stroke="#111" stroke-width="2"/>
+  <path d="m137 79 210 25v176l-210-30Z" fill="#62665e" stroke="#111" stroke-width="2"/>
+  <path d="m152 94 181 23v145l-181-25Z" fill="#202c29" stroke="#111" stroke-width="2"/>
+  <path d="m165 108 155 20v119l-155-22Z" stroke="#3c4943" stroke-width="2"/>
+  <path d="m174 153 21 18-21 12m34 5 29 4" stroke="#ffeb3b" stroke-width="4" stroke-linecap="square"/>
+  <path d="m385 106 43 23m-43-12 43 23m-43-12 43 23m-43-12 43 23m-43-12 43 23m-43-12 43 23m-43-12 43 23" stroke="#6f7368" stroke-width="3"/>
+  <path d="m136 263 25 4v6l-25-4Z" fill="#777a70"/>
+  <circle cx="332" cy="286" r="4" fill="#ffeb3b" stroke="#111"/>
+  <path d="m235 293 1 25 73 12 27-13-24-11v-3" fill="#aeb1a4" stroke="#111" stroke-width="2"/>
+  <path d="m97 316 269 36v30L97 346Z" fill="#b9bcaf" stroke="#111" stroke-width="2"/>
+  <path d="m109 325 142 20v6l-142-20Z" fill="#545b51"/>
+  <path d="m272 348 75 10v9l-75-10Z" fill="#333b33"/>
+  <path d="m292 352 39 5" stroke="#93998b" stroke-width="2"/>
+  <circle cx="357" cy="367" r="3" fill="#ffeb3b"/>
+  <path d="m95 355 255 35 73 48-260-39Z" fill="#dadcd0" stroke="#111" stroke-width="2"/>
+  <path d="m163 399 260 39v15l-260-38-68-44v-16Z" fill="#b2b6a7" stroke="#111" stroke-width="2"/>
+  <path d="m118 365 220 30 48 31-221-32Z" fill="#696f62" stroke="#111"/>
+  <g stroke="#c9cdbf" stroke-width="3">
+    <path d="m126 372 223 31m-213-24 224 31m-214-24 222 31"/>
+    <path d="m139 369 40 28m-22-26 40 29m-21-27 40 29m-21-26 40 29m-21-27 40 29m-21-26 40 29m-21-26 40 29m-21-27 40 29m-21-26 40 29m-21-26 40 29"/>
+  </g>
+  <path d="m204 400 117 17" stroke="#e2e5d8" stroke-width="6"/>
+  <path d="m388 302 31 16v22l-31-16Z" fill="#b8baaf" stroke="#111" stroke-width="2"/>
+  <text x="205" y="296" transform="rotate(8 205 296)" fill="#484e44" font-family="Arial,sans-serif" font-size="8" letter-spacing="2">SAFAA®</text>
+</svg>
