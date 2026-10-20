@@ -7,7 +7,7 @@ export const skillGroups: Record<Skill['group'], Localized> = {
   tools: { en: 'Tools', ar: 'الأدوات' },
 };
 
-// Initial list supplied by Safaa. Edit or remove individual tools as needed.
+// Initial list supplied by Laila. Edit or remove individual tools as needed.
 // Icons reference symbols in public/images/skills/icons.svg; omit to show text only.
 const icons: Record<string, string> = {
   HTML: 'html5', CSS: 'css', JavaScript: 'javascript', TypeScript: 'typescript',

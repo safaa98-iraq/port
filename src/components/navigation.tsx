@@ -18,7 +18,7 @@ export function SiteHeader({ projectPath }: { projectPath?: string }) {
     return () => document.removeEventListener('keydown', escape);
   }, [open]);
   return <header className="site-header">
-    <a className="wordmark" href={home}>{t(profile.name)}<span className="wordmark-dot" aria-hidden="true">®</span></a>
+    <a className="wordmark" href={home}><span className="wordmark-dot" aria-hidden="true">✳</span>{t(profile.name)}</a>
     <span className="header-role">{t(profile.title)}</span>
     <div className="header-actions">
       <nav id="main-navigation" className={open ? 'main-navigation is-open' : 'main-navigation'} aria-label={t(copy.chapters)}>

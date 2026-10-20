@@ -7,7 +7,7 @@ export const copy = {
   update: { en: 'Edition', ar: 'الإصدار' },
   welcome: { en: 'A little introduction', ar: 'مقدمة قصيرة' },
   about: { en: 'The person behind the screen.', ar: 'من خلف الشاشة.' },
-  hello: { en: 'Hi, I’m Safaa.', ar: 'مرحبًا، أنا صفاء.' },
+  hello: { en: 'Hi, I’m Laila.', ar: 'مرحبًا، أنا ليلى.' },
   contact: { en: 'Find me here', ar: 'للتواصل' },
   education: { en: 'Education', ar: 'التعليم' },
   experience: { en: 'Experience', ar: 'الخبرة' },
@@ -48,5 +48,5 @@ export const copy = {
   previousImage: { en: 'Previous image', ar: 'الصورة السابقة' },
   nextImage: { en: 'Next image', ar: 'الصورة التالية' },
   enlarge: { en: 'Enlarge image', ar: 'تكبير الصورة' },
-  seoDescription: { en: 'Safaa Mohammed — Web developer. Websites, web applications, interfaces and databases. Explore my portfolio and technical toolkit.', ar: 'صفاء محمد — مطوّر ويب. مواقع وتطبيقات ويب وواجهات وقواعد بيانات. استكشف ملف أعمالي وأدواتي التقنية.' },
+  seoDescription: { en: 'Laila Ahmed — Web developer. Websites, web applications, interfaces and databases. Explore my portfolio and technical toolkit.', ar: 'ليلى أحمد — مطوّر ويب. مواقع وتطبيقات ويب وواجهات وقواعد بيانات. استكشف ملف أعمالي وأدواتي التقنية.' },
 } satisfies Record<string, Localized>;
