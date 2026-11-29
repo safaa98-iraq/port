@@ -2,6 +2,9 @@ import 'server-only';
 import { Marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
 import { slugify } from './text';
+import { BASE_PATH } from './types';
+
+const local = (u: string) => (u && u.startsWith('/') && !u.startsWith('//') ? BASE_PATH + u : u);
 
 export type Heading = { id: string; text: string; level: number };
 
@@ -22,7 +25,8 @@ export function renderMarkdown(md: string, site: string) {
         if (depth === 2 || depth === 3) headings.push({ id, text, level: depth });
         return `<h${depth} id="${id}">${html}</h${depth}>\n`;
       },
-      image({ href, title, text }) {
+      image({ href: rawHref, title, text }) {
+        const href = local(rawHref);
         if (VIDEO_RE.test(href || '')) {
           return `<figure class="md-video"><video src="${href}" controls preload="metadata" playsinline></video>${
             text ? `<figcaption>${text}</figcaption>` : ''
@@ -32,7 +36,8 @@ export function renderMarkdown(md: string, site: string) {
           title ? ` title="${title}"` : ''
         }>${title ? `<figcaption>${title}</figcaption>` : ''}</figure>`;
       },
-      link({ href, title, tokens }) {
+      link({ href: rawHref, title, tokens }) {
+        const href = local(rawHref);
         const inner = this.parser.parseInline(tokens);
         const external = /^https?:\/\//i.test(href) && !href.startsWith(site);
         return `<a href="${href}"${title ? ` title="${title}"` : ''}${

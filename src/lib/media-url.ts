@@ -1,4 +1,6 @@
 /** Media URL helpers, safe on server and client. */
+import { BASE_PATH } from './types';
+
 export type MediaLike = {
   kind: 'image' | 'video';
   path: string;
@@ -7,7 +9,8 @@ export type MediaLike = {
   variants: { w: number; h: number; path: string }[];
 };
 
-export const mediaUrl = (p: string) => '/media/' + p.split('/').map(encodeURIComponent).join('/');
+export const withBase = (p: string) => (p.startsWith('/') ? BASE_PATH + p : p);
+export const mediaUrl = (p: string) => BASE_PATH + '/' + p.split('/').map(encodeURIComponent).join('/');
 
 export function bestVariant(m: MediaLike, target: number) {
   if (!m.variants.length) return null;

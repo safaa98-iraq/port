@@ -3,18 +3,21 @@ import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Browser } from '@/components/project-card';
 import { Gallery } from '@/components/gallery';
-import { getProjectBySlug, listProjects, splitTags, siteUrl, getSettings } from '@/lib/repo';
+import { getProjectBySlug, listProjects, splitTags, siteUrl, getSettings } from '@/lib/content';
 import { renderMarkdown } from '@/lib/markdown';
 import { pageMetadata, abs, JsonLd, ogImage } from '@/lib/seo';
 import { effectiveDescription, effectiveTitle } from '@/lib/seo-check';
 import { isoDate } from '@/lib/text';
-import { getAdmin } from '@/lib/auth';
 
 type Props = { params: Promise<{ slug: string }> };
 
+export const dynamicParams = false;
+export function generateStaticParams() {
+  const s = listProjects({ published: true }).map((p) => ({ slug: p.slug }));
+  return s.length ? s : [{ slug: 'none' }];
+}
 async function load(slug: string) {
-  const admin = await getAdmin();
-  return getProjectBySlug(decodeURIComponent(slug), !admin);
+  return getProjectBySlug(decodeURIComponent(slug));
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -24,8 +27,7 @@ export async function generateMetadata({ params }: Props) {
     title: effectiveTitle({ seoTitle: p.seo_title, title: p.title }),
     description: effectiveDescription({ seoDescription: p.seo_description, excerpt: p.summary, body: p.body }),
     path: `/projects/${p.slug}`,
-    image: p.cover?.kind === 'image' ? p.cover : p.gallery.find((g) => g.kind === 'image'),
-    noindex: p.status !== 'published',
+    image: p.cover?.kind === 'image' ? p.cover : p.media.find((g) => g.kind === 'image'),
   });
 }
 
@@ -40,7 +42,6 @@ export default async function ProjectPage({ params }: Props) {
   const host = p.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
   return (
     <>
-      {p.status !== 'published' && <div className="draft-bar">مسودة — تراها أنت فقط لأنك مسجلة الدخول</div>}
       <section className="page-hero project-hero" style={{ ['--c1' as string]: p.color1, ['--c2' as string]: p.color2 }}>
         <div className="wrap">
           <Breadcrumbs
@@ -101,12 +102,12 @@ export default async function ProjectPage({ params }: Props) {
           <div className="prose reveal" dangerouslySetInnerHTML={{ __html: html }} />
         </section>
       )}
-      {p.gallery.length > 0 && (
+      {p.media.length > 0 && (
         <section className="wrap project-gallery" aria-labelledby="g-title">
           <h2 id="g-title" className="sub-title">
             من داخل المشروع
           </h2>
-          <Gallery items={p.gallery} title={p.title} />
+          <Gallery items={p.media} title={p.title} />
         </section>
       )}
       <section className="wrap cta-box reveal">

@@ -4,7 +4,7 @@
 html{background:var(--bg)}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
-body{font-family:"Zain",system-ui,sans-serif;background:var(--bg);color:var(--fg);overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.5}
+body{font-family:var(--font-zain),system-ui,sans-serif;background:var(--bg);color:var(--fg);overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.5}
 html.intro body{overflow:hidden;height:100vh}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
@@ -159,7 +159,7 @@ nav a:hover{background:rgba(46,108,196,.1);color:var(--blue)}
 .w-badge{position:absolute;top:22px;right:22px;z-index:3;padding:7px 14px;border-radius:10px;background:rgba(6,18,43,.75);color:#fff;font-size:14px;font-weight:700}
 @media (max-width:860px){.wcard{grid-template-columns:1fr;grid-template-rows:46% 54%;height:80vh;top:10vh}.w-info{padding:24px}.w-info p{font-size:16px;margin-top:8px}.w-info h3{margin-top:0}.tags{margin-top:12px}.w-link{margin-top:14px}}
 /* generated screen mocks */
-.mk{position:absolute;inset:0;padding:5%;display:flex;flex-direction:column;gap:5%;font-family:"Zain",sans-serif}
+.mk{position:absolute;inset:0;padding:5%;display:flex;flex-direction:column;gap:5%;font-family:var(--font-zain),sans-serif}
 .mk .nav{display:flex;justify-content:space-between;align-items:center}
 .mk .nav b{font-size:clamp(10px,1.1vw,16px);font-weight:800}
 .mk .nav i{display:flex;gap:6px}.mk .nav i u{width:28px;height:6px;border-radius:3px;background:currentColor;opacity:.25}

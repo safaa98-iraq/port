@@ -1,7 +1,7 @@
 import { GridCard } from '@/components/project-card';
 import { Art } from '@/components/art';
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { getSettings, listProjects } from '@/lib/repo';
+import { getSettings, listProjects } from '@/lib/content';
 import { pageMetadata, abs, JsonLd } from '@/lib/seo';
 
 export function generateMetadata() {

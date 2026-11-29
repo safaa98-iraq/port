@@ -1,15 +1,17 @@
 'use client';
 import { useState, useTransition } from 'react';
-import { saveProject, saveGallery, deleteProject } from '@/app/admin/actions';
-import type { Media, ProjectFull } from '@/lib/repo';
-import { slugify } from '@/lib/text';
+import type { Media, Project } from '@/lib/types';
+import { useStore, slugifyClient as slugify } from './store';
+import { go } from './nav';
 import { MediaPicker, Thumb, Uploader } from './media-tools';
 import { SeoPanel } from './seo-panel';
 import { MarkdownField } from './markdown-field';
 
 type G = Media & { caption: string };
 
-export function ProjectEditor({ project, siteUrl }: { project: ProjectFull; siteUrl: string }) {
+export function ProjectEditor({ project, siteUrl }: { project: Project; siteUrl: string }) {
+  const store = useStore();
+  const byId = (id: number | null) => store.data.media.find((m) => m.id === id) || null;
   const [f, setF] = useState({
     title: project.title,
     slug: decodeURIComponent(project.slug),
@@ -29,8 +31,10 @@ export function ProjectEditor({ project, siteUrl }: { project: ProjectFull; site
     seo_description: project.seo_description,
     focus_keyword: project.focus_keyword,
   });
-  const [cover, setCover] = useState<Media | null>(project.cover);
-  const [gallery, setGallery] = useState<G[]>(project.gallery);
+  const [cover, setCover] = useState<Media | null>(byId(project.cover_id));
+  const [gallery, setGallery] = useState<G[]>(
+    project.gallery.map((g) => ({ ...byId(g.media_id)!, caption: g.caption })).filter((g) => g.id),
+  );
   const [picker, setPicker] = useState<null | 'cover' | 'gallery'>(null);
   const [msg, setMsg] = useState<{ t: 'ok' | 'err'; s: string } | null>(null);
   const [pending, start] = useTransition();
@@ -38,18 +42,26 @@ export function ProjectEditor({ project, siteUrl }: { project: ProjectFull; site
     setF((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? (e.target as HTMLInputElement).checked : e.target.value }));
 
   function save(status?: 'draft' | 'published') {
-    const data = { ...f, status: status || f.status, cover_id: cover?.id ?? null };
+    const st = status || f.status;
+    if (!f.title.trim()) return setMsg({ t: 'err', s: 'اسم المشروع مطلوب.' });
+    const data: Project = {
+      ...project,
+      ...f,
+      title: f.title.trim(),
+      url: /^https?:\/\//.test(f.url.trim()) ? f.url.trim() : '',
+      status: st,
+      cover_id: cover?.id ?? null,
+      gallery: gallery.map((m) => ({ media_id: m.id, caption: m.caption })),
+    };
     start(async () => {
-      const r = await saveProject(project.id, data);
-      const g = await saveGallery(
-        project.id,
-        gallery.map((m) => ({ media_id: m.id, caption: m.caption })),
-      );
-      if (r.ok && g.ok) {
-        setF((x) => ({ ...x, status: data.status, slug: decodeURIComponent(r.slug || x.slug) }));
-        setMsg({ t: 'ok', s: data.status === 'published' ? 'حُفظ ونُشر' : 'حُفظ كمسودة' });
-      } else setMsg({ t: 'err', s: !r.ok ? r.error : !g.ok ? g.error : 'تعذر الحفظ' });
-      setTimeout(() => setMsg(null), 3500);
+      try {
+        await store.saveProject(data);
+        setF((x) => ({ ...x, status: st }));
+        setMsg({ t: 'ok', s: st === 'published' ? 'حُفظ ونُشر. يظهر في الموقع خلال دقيقتين.' : 'حُفظ كمسودة' });
+      } catch (e) {
+        setMsg({ t: 'err', s: e instanceof Error ? e.message : 'تعذر الحفظ' });
+      }
+      setTimeout(() => setMsg(null), 5000);
     });
   }
 
@@ -72,9 +84,11 @@ export function ProjectEditor({ project, siteUrl }: { project: ProjectFull; site
         </div>
         <div className="ed-actions">
           {msg && <span className={`toast ${msg.t}`}>{msg.s}</span>}
-          <a className="abtn" href={`/projects/${encodeURIComponent(slug)}`} target="_blank" rel="noopener">
-            معاينة ↗
-          </a>
+          {f.status === 'published' && (
+            <a className="abtn" href={`${siteUrl}/projects/${encodeURIComponent(slug)}/`} target="_blank" rel="noopener">
+              عرض في الموقع ↗
+            </a>
+          )}
           <button className="abtn" disabled={pending} onClick={() => save('draft')}>
             حفظ كمسودة
           </button>
@@ -168,8 +182,8 @@ export function ProjectEditor({ project, siteUrl }: { project: ProjectFull; site
 
           <section className="card">
             <h2>معرض المشروع ({gallery.length})</h2>
-            <p className="muted">لقطات الشاشة وتسجيلات الفيديو. رتّبيها بالأسهم، واكتبي وصفاً لكل واحدة.</p>
-            <Uploader projectId={project.id} onUploaded={(items) => setGallery((g) => [...g, ...items.map((m) => ({ ...m, caption: '' }))])} />
+            <p className="muted">لقطات الشاشة وتسجيلات الفيديو. رتّبيها بالأسهم، واكتبي وصفاً لكل واحدة، ثم اضغطي حفظ.</p>
+            <Uploader onUploaded={(items) => setGallery((g) => [...g, ...items.map((m) => ({ ...m, caption: '' }))])} />
             <button className="abtn" onClick={() => setPicker('gallery')}>
               + إضافة من المكتبة
             </button>
@@ -256,14 +270,19 @@ export function ProjectEditor({ project, siteUrl }: { project: ProjectFull; site
               galleryMissingAlt: gallery.filter((g) => !g.alt).length,
             }}
           />
-          <form
-            action={deleteProject.bind(null, project.id)}
-            onSubmit={(e) => {
-              if (!confirm('حذف المشروع نهائياً؟ الصور تبقى في المكتبة.')) e.preventDefault();
+          <button
+            className="abtn danger wide"
+            disabled={pending}
+            onClick={() => {
+              if (!confirm('حذف المشروع نهائياً؟ الصور تبقى في المكتبة.')) return;
+              start(async () => {
+                await store.deleteProject(project.id);
+                go('#/projects');
+              });
             }}
           >
-            <button className="abtn danger wide">حذف المشروع</button>
-          </form>
+            حذف المشروع
+          </button>
         </aside>
       </div>
 

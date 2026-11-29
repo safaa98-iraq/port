@@ -2,7 +2,7 @@ import '@/styles/site.css';
 import '@/styles/pages.css';
 import Script from 'next/script';
 import { Header, Footer } from '@/components/chrome';
-import { getSettings } from '@/lib/repo';
+import { getSettings } from '@/lib/content';
 import { JsonLd, organizationLd, websiteLd } from '@/lib/seo';
 import SiteMotion from '@/components/site-motion';
 

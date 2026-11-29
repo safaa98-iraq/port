@@ -1,5 +1,5 @@
 .adm{--blue:#2E6CC4;--blue2:#4E8CF0;--navy:#0B1D3A;--bg:#F3F6FB;--line:#E1E8F3;--muted:#64748B;--ok:#16A34A;--warn:#F59E0B;--bad:#DC2626;
-  font-family:"Zain",system-ui,sans-serif;background:var(--bg);color:var(--navy);min-height:100vh;font-size:17px;line-height:1.55}
+  font-family:var(--font-zain),system-ui,sans-serif;background:var(--bg);color:var(--navy);min-height:100vh;font-size:17px;line-height:1.55}
 .adm *{box-sizing:border-box;margin:0;padding:0}
 .adm a{color:inherit;text-decoration:none}
 .adm input,.adm textarea,.adm select,.adm button{font:inherit;color:inherit}
@@ -161,7 +161,7 @@ details label{margin-top:10px}
 .seo-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .seo-head b{display:block;font-size:18px}
 .seo-head small{color:var(--muted)}
-.serp{display:grid;gap:3px;padding:14px;border-radius:12px;background:#F8FAFE;border:1px solid var(--line);margin-bottom:14px;font-family:Arial,"Zain",sans-serif}
+.serp{display:grid;gap:3px;padding:14px;border-radius:12px;background:#F8FAFE;border:1px solid var(--line);margin-bottom:14px;font-family:Arial,var(--font-zain),sans-serif}
 .serp-url{font-size:13px;color:#4D5156;text-align:right}
 .serp-title{font-size:19px;color:#1A0DAB;line-height:1.3}
 .serp-desc{font-size:14px;color:#4D5156;line-height:1.5}
@@ -199,3 +199,20 @@ table.card{display:table;padding:0;overflow:hidden}
 .prow-info small{color:var(--muted)}
 @media (max-width:760px){.prow{grid-template-columns:80px 1fr}.prow-thumb{width:80px;height:56px}}
 .settings .save-row{display:flex;align-items:center;gap:12px;margin:-4px 0 18px}
+
+/* github-backed additions */
+.wide-card{width:min(520px,100%)}
+.howto{margin-top:18px;font-size:15px}
+.howto ol{margin:10px 0;padding-inline-start:1.3em;display:grid;gap:6px}
+.howto a{color:var(--blue);font-weight:800;text-decoration:underline}
+.deploy{display:grid;grid-template-columns:12px 1fr auto;gap:4px 8px;align-items:center;padding:10px 12px;border-radius:12px;background:#F1F5FB;font-size:14px;font-weight:700}
+.deploy i{width:10px;height:10px;border-radius:50%;background:var(--ok)}
+.deploy a{color:var(--blue);font-size:13px}
+.deploy small{grid-column:1/-1;font-weight:400;color:var(--muted);line-height:1.4}
+.deploy.busy i,.deploy.building i{background:var(--warn);animation:pulse 1s infinite}
+.deploy.failed i{background:var(--bad)}
+@keyframes pulse{50%{opacity:.3}}
+.drop.working{cursor:progress;opacity:.85}
+.bar.indeterminate{position:relative;width:100%;max-width:360px;height:6px;border-radius:999px;background:#E2EAF6;overflow:hidden;margin-top:8px}
+.bar.indeterminate i{position:absolute;top:0;bottom:0;width:35%;background:var(--blue);border-radius:999px;animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{0%{left:-35%}100%{left:100%}}

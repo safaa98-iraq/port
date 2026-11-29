@@ -4,7 +4,7 @@ import { StackCard } from '@/components/project-card';
 import { PostCard } from '@/components/post-card';
 import HomeMotion, { IntroFlag } from '@/components/home-motion';
 import { contactLinks } from '@/components/chrome';
-import { getSettings, listPosts, listProjects } from '@/lib/repo';
+import { getSettings, listPosts, listProjects } from '@/lib/content';
 import { pageMetadata } from '@/lib/seo';
 
 export function generateMetadata() {
@@ -67,7 +67,7 @@ const MQ = ['متاجر إلكترونية', 'مواقع شركات', 'أنظم�
 export default function Home() {
   const s = getSettings();
   const projects = listProjects({ published: true }).filter((p) => p.featured).slice(0, 6);
-  const posts = listPosts({ published: true, limit: 3 });
+  const posts = listPosts({ limit: 3 });
   const c = contactLinks(s);
   const marquee = (
     <span>
@@ -81,6 +81,7 @@ export default function Home() {
   );
   return (
     <>
+      <HomeMotion />
       <IntroFlag />
       <div id="loader" aria-hidden="true">
         <div className="pane b" />
@@ -369,7 +370,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <HomeMotion />
     </>
   );
 }

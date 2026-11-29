@@ -2,7 +2,7 @@ import Link from 'next/link';
 import '@/styles/site.css';
 import '@/styles/pages.css';
 import { Header, Footer } from '@/components/chrome';
-import { getSettings } from '@/lib/repo';
+import { getSettings } from '@/lib/content';
 
 export const metadata = { title: 'الصفحة غير موجودة', robots: { index: false } };
 

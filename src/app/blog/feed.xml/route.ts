@@ -1,13 +1,13 @@
-import { getSettings, listPosts } from '@/lib/repo';
+import { getSettings, listPosts } from '@/lib/content';
 import { abs } from '@/lib/seo';
 import { isoDate } from '@/lib/text';
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
 const esc = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c]!);
 
 export function GET() {
   const s = getSettings();
-  const posts = listPosts({ published: true, limit: 50 });
+  const posts = listPosts({ limit: 50 });
   const items = posts
     .filter((p) => !p.noindex)
     .map(

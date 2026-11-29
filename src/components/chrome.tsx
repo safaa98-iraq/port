@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { Settings } from '@/lib/repo';
+import type { Settings } from '@/lib/types';
 
 export function Logo({ s }: { s: Settings }) {
   return (

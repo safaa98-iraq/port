@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import type { PostFull } from '@/lib/repo';
-import { splitTags } from '@/lib/repo';
+import type { PostFull } from '@/lib/types';
+import { splitTags } from '@/lib/types';
 import { formatDate, readingMinutes } from '@/lib/text';
 import { AnyMedia } from './media';
 import { Art } from './art';

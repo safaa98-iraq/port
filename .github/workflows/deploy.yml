@@ -1,0 +1,63 @@
+name: نشر الموقع
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # يومياً 06:17 بتوقيت بغداد، لنشر المقالات المجدولة
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: إعداد المسار والنطاق
+        id: cfg
+        run: |
+          OWNER="${GITHUB_REPOSITORY%/*}"
+          NAME="${GITHUB_REPOSITORY#*/}"
+          if [ -n "${{ vars.CUSTOM_DOMAIN }}" ]; then
+            echo "base=" >> "$GITHUB_OUTPUT"
+            echo "url=https://${{ vars.CUSTOM_DOMAIN }}" >> "$GITHUB_OUTPUT"
+          elif [ "$NAME" = "$OWNER.github.io" ]; then
+            echo "base=" >> "$GITHUB_OUTPUT"
+            echo "url=https://$OWNER.github.io" >> "$GITHUB_OUTPUT"
+          else
+            echo "base=/$NAME" >> "$GITHUB_OUTPUT"
+            echo "url=https://$OWNER.github.io/$NAME" >> "$GITHUB_OUTPUT"
+          fi
+
+      - run: npm ci
+
+      - name: بناء الموقع
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.cfg.outputs.base }}
+          SITE_URL: ${{ steps.cfg.outputs.url }}
+          NEXT_PUBLIC_GH_REPO: ${{ github.repository }}
+          NEXT_PUBLIC_GH_BRANCH: ${{ github.ref_name }}
+
+      - name: نشر على فرع gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./out
+          publish_branch: gh-pages
+          cname: ${{ vars.CUSTOM_DOMAIN }}
+          force_orphan: true
+          commit_message: 'نشر: ${{ github.event.head_commit.message || github.event_name }}'
