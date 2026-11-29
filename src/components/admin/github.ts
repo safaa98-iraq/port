@@ -55,6 +55,14 @@ export class GitHub {
   async verify() {
     const repo = await this.req<{ permissions?: { push?: boolean } }>(`/repos/${REPO}`);
     if (!repo.permissions?.push) throw new GitHubError('هذا الرمز لا يملك صلاحية الكتابة على المستودع.', 403);
+    // Fine-grained tokens can read but not write unless Contents is "Read and write": test with a tiny blob.
+    try {
+      await this.req(`/repos/${REPO}/git/blobs`, { method: 'POST', body: JSON.stringify({ content: 'ok', encoding: 'utf-8' }) });
+    } catch (e) {
+      if (e instanceof GitHubError && (e.status === 403 || e.status === 404))
+        throw new GitHubError('الرمز يقرأ المستودع لكنه لا يستطيع الكتابة. عدّلي الرمز في GitHub واجعلي Contents على Read and write للمستودع port.', 403);
+      throw e;
+    }
   }
 
   /** Returns the file text and its blob sha. */
