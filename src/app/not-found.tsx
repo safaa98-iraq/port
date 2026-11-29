@@ -1,3 +1,26 @@
+import Link from 'next/link';
+import '@/styles/site.css';
+import '@/styles/pages.css';
+import { Header, Footer } from '@/components/chrome';
+import { getSettings } from '@/lib/repo';
+
+export const metadata = { title: 'الصفحة غير موجودة', robots: { index: false } };
+
 export default function NotFound() {
-  return <main className="not-found" lang="en" dir="ltr"><span>404 / FILE NOT FOUND</span><h1>This file isn’t<br /><i>on the shelf.</i></h1><a href="/">Back to the portfolio ↗</a></main>;
+  const s = getSettings();
+  return (
+    <>
+      <Header s={s} />
+      <main className="nf">
+        <div>
+          <b>404</b>
+          <p>الصفحة التي تبحث عنها غير موجودة أو نُقلت.</p>
+          <Link className="btn" href="/">
+            العودة إلى الرئيسية <span className="ar">←</span>
+          </Link>
+        </div>
+      </main>
+      <Footer s={s} />
+    </>
+  );
 }

@@ -1,8 +1,13 @@
 import type { NextConfig } from 'next';
+
 const config: NextConfig = {
-  output: 'export',
+  serverExternalPackages: ['better-sqlite3', 'sharp'],
   images: { unoptimized: true },
-  trailingSlash: true,
   devIndicators: false,
+  poweredByHeader: false,
+  experimental: {
+    serverActions: { bodySizeLimit: '4mb' },
+  },
 };
+
 export default config;
