@@ -58,6 +58,8 @@ function errMsg(e: unknown) {
   if (e instanceof GitHubError) {
     if (e.status === 401) return 'انتهت صلاحية رمز الدخول. سجّلي الدخول من جديد.';
     if (e.status === 409) return e.message;
+    if (e.status === 403)
+      return 'الرمز لا يملك صلاحية الكتابة. في GitHub عدّلي الرمز: Repository access = port فقط، وContents = Read and write. ثم سجّلي الخروج وادخلي من جديد.';
     return `خطأ من GitHub (${e.status}): ${e.message}`;
   }
   return e instanceof Error ? e.message : String(e);
