@@ -1,66 +1,61 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import { listMediaAction } from '@/app/admin/actions';
-import { mediaUrl, bestVariant } from '@/lib/media-url';
-import type { Media } from '@/lib/repo';
+import { useRef, useState } from 'react';
+import type { Media } from '@/lib/types';
+import { bestVariant } from '@/lib/media-url';
+import { useStore } from './store';
+
+export function useMediaSrc() {
+  const { rawUrl } = useStore();
+  return (m: Pick<Media, 'kind' | 'path' | 'variants' | 'width' | 'height'>, size = 480) =>
+    m.kind === 'video' ? rawUrl(m.path) : rawUrl(bestVariant(m, size)?.path || m.path);
+}
 
 export function Thumb({ m, size = 480 }: { m: Pick<Media, 'kind' | 'path' | 'variants' | 'alt' | 'width' | 'height'>; size?: number }) {
-  if (m.kind === 'video') return <video src={mediaUrl(m.path)} muted playsInline preload="metadata" className="thumb" />;
-  const v = bestVariant(m, size);
+  const src = useMediaSrc()(m, size);
+  if (m.kind === 'video') return <video src={src} muted playsInline preload="metadata" className="thumb" />;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={mediaUrl(v?.path || m.path)} alt={m.alt} className="thumb" loading="lazy" />;
+  return <img src={src} alt={m.alt} className="thumb" loading="lazy" />;
 }
 
 export function Uploader({
   onUploaded,
-  projectId,
   accept = 'image/*,video/mp4,video/webm,video/quicktime',
   label = 'اسحبي الصور أو الفيديوهات هنا، أو اضغطي للاختيار',
   multiple = true,
 }: {
   onUploaded: (items: Media[]) => void;
-  projectId?: number;
   accept?: string;
   label?: string;
   multiple?: boolean;
 }) {
+  const { upload } = useStore();
   const [drag, setDrag] = useState(false);
-  const [progress, setProgress] = useState<number | null>(null);
+  const [progress, setProgress] = useState('');
   const [msg, setMsg] = useState('');
+  const [working, setWorking] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
-  function send(files: FileList | File[]) {
+  async function send(files: FileList | File[]) {
     const list = [...files];
-    if (!list.length) return;
-    const fd = new FormData();
-    if (projectId) fd.append('projectId', String(projectId));
-    list.forEach((f) => fd.append('file', f, f.name));
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/api/admin/upload');
-    xhr.upload.onprogress = (e) => e.lengthComputable && setProgress(Math.round((e.loaded / e.total) * 100));
-    xhr.onload = () => {
-      setProgress(null);
-      try {
-        const r = JSON.parse(xhr.responseText);
-        if (xhr.status >= 400) return setMsg(r.error || 'تعذر الرفع');
-        if (r.items?.length) onUploaded(r.items);
-        setMsg(r.rejected?.length ? r.rejected.join(' — ') : `تم رفع ${r.items.length} ملف`);
-      } catch {
-        setMsg('تعذر الرفع');
-      }
-    };
-    xhr.onerror = () => {
-      setProgress(null);
-      setMsg('انقطع الاتصال أثناء الرفع');
-    };
+    if (!list.length || working) return;
+    setWorking(true);
     setMsg('');
-    setProgress(0);
-    xhr.send(fd);
+    try {
+      const r = await upload(list, setProgress);
+      if (r.items.length) onUploaded(r.items);
+      setMsg([r.items.length ? `تم رفع ${r.items.length} ملف` : '', ...r.rejected].filter(Boolean).join(' — '));
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : 'تعذر الرفع');
+    } finally {
+      setWorking(false);
+      setProgress('');
+      if (input.current) input.current.value = '';
+    }
   }
 
   return (
     <div
-      className={`drop ${drag ? 'over' : ''}`}
+      className={`drop ${drag ? 'over' : ''} ${working ? 'working' : ''}`}
       onDragOver={(e) => (e.preventDefault(), setDrag(true))}
       onDragLeave={() => setDrag(false)}
       onDrop={(e) => {
@@ -68,21 +63,16 @@ export function Uploader({
         setDrag(false);
         send(e.dataTransfer.files);
       }}
-      onClick={() => input.current?.click()}
+      onClick={() => !working && input.current?.click()}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && input.current?.click()}
     >
       <input ref={input} type="file" hidden multiple={multiple} accept={accept} onChange={(e) => e.target.files && send(e.target.files)} />
       <b>⇪</b>
-      <span>{label}</span>
-      <small>صور حتى 25 ميغابايت · فيديو MP4 أو WebM حتى 500 ميغابايت</small>
-      {progress !== null && (
-        <div className="bar">
-          <i style={{ width: `${progress}%` }} />
-          <span>{progress}%</span>
-        </div>
-      )}
+      <span>{working ? progress || 'جارٍ الرفع…' : label}</span>
+      <small>الصور تُصغَّر وتتحول إلى WebP تلقائياً · الفيديو MP4 أو WebM حتى 95 ميغابايت</small>
+      {working && <div className="bar indeterminate"><i /></div>}
       {msg && <p className="drop-msg">{msg}</p>}
     </div>
   );
@@ -99,17 +89,9 @@ export function MediaPicker({
   onPick: (m: Media) => void;
   kind?: 'image' | 'video';
 }) {
-  const [items, setItems] = useState<Media[]>([]);
-  const [loading, setLoading] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    setLoading(true);
-    listMediaAction(kind).then((r) => {
-      setItems(r);
-      setLoading(false);
-    });
-  }, [open, kind]);
+  const { data } = useStore();
   if (!open) return null;
+  const items = data.media.filter((m) => !kind || m.kind === kind);
   return (
     <div className="modal" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
@@ -119,24 +101,17 @@ export function MediaPicker({
             إغلاق
           </button>
         </div>
-        <Uploader
-          onUploaded={(n) => setItems((x) => [...n.filter((m) => !kind || m.kind === kind), ...x])}
-          accept={kind === 'image' ? 'image/*' : undefined}
-        />
-        {loading ? (
-          <p className="muted">جارٍ التحميل…</p>
-        ) : (
-          <div className="pick-grid">
-            {items.map((m) => (
-              <button key={m.id} className="pick" onClick={() => (onPick(m), onClose())} title={m.alt || m.original_name}>
-                <Thumb m={m} size={480} />
-                {m.kind === 'video' && <span className="tag-v">فيديو</span>}
-                {!m.alt && <span className="tag-alt">بلا نص بديل</span>}
-              </button>
-            ))}
-            {!items.length && <p className="muted">المكتبة فارغة. ارفعي ملفاً أولاً.</p>}
-          </div>
-        )}
+        <Uploader onUploaded={(n) => n.length === 1 && (onPick(n[0]), onClose())} accept={kind === 'image' ? 'image/*' : undefined} />
+        <div className="pick-grid">
+          {items.map((m) => (
+            <button key={m.id} className="pick" onClick={() => (onPick(m), onClose())} title={m.alt || m.name}>
+              <Thumb m={m} size={480} />
+              {m.kind === 'video' && <span className="tag-v">فيديو</span>}
+              {m.kind === 'image' && !m.alt && <span className="tag-alt">بلا نص بديل</span>}
+            </button>
+          ))}
+          {!items.length && <p className="muted">المكتبة فارغة. ارفعي ملفاً أولاً.</p>}
+        </div>
       </div>
     </div>
   );

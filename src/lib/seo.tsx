@@ -1,17 +1,20 @@
 import 'server-only';
 import type { Metadata } from 'next';
-import { getSettings, siteUrl, type Media } from './repo';
-import { mediaUrl, bestVariant } from './media-url';
+import { getSettings, siteUrl, type Media } from './content';
+import { bestVariant } from './media-url';
 
+/** Absolute URL for a site path such as "/blog/x" (base path is part of siteUrl). */
 export function abs(path: string) {
   if (/^https?:\/\//.test(path)) return path;
   return siteUrl() + (path.startsWith('/') ? path : '/' + path);
 }
+/** Absolute URL for a file under public/, e.g. "uploads/2026/11/a.webp". */
+export const mediaAbs = (p: string) => siteUrl() + '/' + p.split('/').map(encodeURIComponent).join('/');
 
 export function ogImage(m: Media | null | undefined) {
   if (m && m.kind === 'image') {
     const v = bestVariant(m, 1600);
-    return [{ url: abs(mediaUrl(v?.path || m.path)), width: v?.w || m.width || undefined, height: v?.h || m.height || undefined, alt: m.alt || undefined }];
+    return [{ url: mediaAbs(v?.path || m.path), width: v?.w || m.width || undefined, height: v?.h || m.height || undefined, alt: m.alt || undefined }];
   }
   return [{ url: abs('/og.png'), width: 1200, height: 630, alt: getSettings().site_name }];
 }

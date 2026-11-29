@@ -3,9 +3,5 @@ node_modules/
 out/
 *.tsbuildinfo
 .env*
-!.env.example
-data/
 artifacts/
-playwright-report/
-test-results/
 next-env.d.ts

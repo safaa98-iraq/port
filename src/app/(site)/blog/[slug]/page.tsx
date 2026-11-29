@@ -3,18 +3,21 @@ import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PostCard } from '@/components/post-card';
 import { AnyMedia } from '@/components/media';
-import { getPostBySlug, getSettings, relatedPosts, siteUrl, splitTags } from '@/lib/repo';
+import { getPostBySlug, listPosts, getSettings, relatedPosts, siteUrl, splitTags } from '@/lib/content';
 import { renderMarkdown } from '@/lib/markdown';
 import { pageMetadata, abs, JsonLd, ogImage } from '@/lib/seo';
 import { effectiveDescription, effectiveTitle } from '@/lib/seo-check';
 import { formatDate, isoDate, readingMinutes, wordCount } from '@/lib/text';
-import { getAdmin } from '@/lib/auth';
 
 type Props = { params: Promise<{ slug: string }> };
 
+export const dynamicParams = false;
+export function generateStaticParams() {
+  const s = listPosts().map((p) => ({ slug: p.slug }));
+  return s.length ? s : [{ slug: 'none' }];
+}
 async function load(slug: string) {
-  const admin = await getAdmin();
-  return getPostBySlug(decodeURIComponent(slug), !admin);
+  return getPostBySlug(decodeURIComponent(slug));
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -30,7 +33,7 @@ export async function generateMetadata({ params }: Props) {
     modifiedTime: isoDate(p.updated_at),
     tags: splitTags(p.tags),
     canonical: p.canonical_url || undefined,
-    noindex: !!p.noindex || p.status !== 'published',
+    noindex: !!p.noindex,
   });
 }
 
@@ -44,7 +47,6 @@ export default async function PostPage({ params }: Props) {
   const share = encodeURIComponent(url);
   return (
     <>
-      {p.status !== 'published' && <div className="draft-bar">مسودة — تراها أنت فقط لأنك مسجلة الدخول</div>}
       <article className="post">
         <div className="page-hero post-hero">
           <div className="wrap narrow">
@@ -57,7 +59,7 @@ export default async function PostPage({ params }: Props) {
             />
             <div className="post-meta reveal">
               {splitTags(p.tags).map((t) => (
-                <Link key={t} className="chip" href={`/blog?tag=${encodeURIComponent(t)}`}>
+                <Link key={t} className="chip" href={`/blog/tag/${encodeURIComponent(t)}/`}>
                   {t}
                 </Link>
               ))}

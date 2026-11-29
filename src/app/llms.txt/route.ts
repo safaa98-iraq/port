@@ -1,7 +1,7 @@
-import { getSettings, listPosts, listProjects } from '@/lib/repo';
+import { getSettings, listPosts, listProjects } from '@/lib/content';
 import { abs } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
 
 export function GET() {
   const s = getSettings();
@@ -20,7 +20,7 @@ export function GET() {
     ...listProjects({ published: true }).map((p) => `- [${p.title}](${abs(`/projects/${p.slug}`)}): ${p.summary}`),
     '',
     '## المدونة',
-    ...listPosts({ published: true, limit: 100 })
+    ...listPosts({ limit: 100 })
       .filter((p) => !p.noindex)
       .map((p) => `- [${p.title}](${abs(`/blog/${p.slug}`)}): ${p.excerpt}`),
     '',

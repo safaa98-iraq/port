@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import type { ProjectFull } from '@/lib/repo';
-import { splitTags } from '@/lib/repo';
+import type { ProjectFull } from '@/lib/types';
+import { splitTags } from '@/lib/types';
 import { AnyMedia } from './media';
 
 export function ScreenMock({ p }: { p: Pick<ProjectFull, 'title' | 'color1' | 'tags'> }) {

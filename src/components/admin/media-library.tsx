@@ -1,14 +1,14 @@
 'use client';
 import { useState, useTransition } from 'react';
-import { deleteMedia, updateMediaAlt } from '@/app/admin/actions';
-import type { Media } from '@/lib/repo';
-import { mediaUrl } from '@/lib/media-url';
+import type { Media } from '@/lib/types';
 import { Thumb, Uploader } from './media-tools';
+import { useStore } from './store';
 
 const fmt = (b: number) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} م.ب` : `${Math.round(b / 1024)} ك.ب`);
 
-export function MediaLibrary({ initial }: { initial: Media[] }) {
-  const [items, setItems] = useState(initial);
+export function MediaLibrary() {
+  const store = useStore();
+  const items = store.data.media;
   const [filter, setFilter] = useState<'all' | 'image' | 'video' | 'noalt'>('all');
   const [sel, setSel] = useState<Media | null>(null);
   const [alt, setAlt] = useState('');
@@ -22,7 +22,7 @@ export function MediaLibrary({ initial }: { initial: Media[] }) {
   };
   return (
     <div className="lib">
-      <Uploader onUploaded={(n) => setItems((x) => [...n, ...x])} />
+      <Uploader onUploaded={() => {}} />
       <div className="filters">
         {(
           [
@@ -54,10 +54,10 @@ export function MediaLibrary({ initial }: { initial: Media[] }) {
               إغلاق
             </button>
           </div>
-          {sel.kind === 'video' ? <video src={mediaUrl(sel.path)} controls className="drawer-prev" /> : <Thumb m={sel} size={960} />}
+          {sel.kind === 'video' ? <video src={store.rawUrl(sel.path)} controls className="drawer-prev" /> : <Thumb m={sel} size={960} />}
           <dl className="meta">
             <dt>الاسم</dt>
-            <dd dir="ltr">{sel.original_name}</dd>
+            <dd dir="ltr">{sel.name}</dd>
             <dt>الحجم</dt>
             <dd>{fmt(sel.size)}</dd>
             {sel.width && (
@@ -70,7 +70,7 @@ export function MediaLibrary({ initial }: { initial: Media[] }) {
             )}
             <dt>الرابط</dt>
             <dd>
-              <input readOnly value={mediaUrl(sel.path)} dir="ltr" onFocus={(e) => e.target.select()} />
+              <input readOnly value={'/' + sel.path} dir="ltr" onFocus={(e) => e.target.select()} />
             </dd>
           </dl>
           <label className="form">
@@ -83,10 +83,13 @@ export function MediaLibrary({ initial }: { initial: Media[] }) {
               disabled={pending}
               onClick={() =>
                 start(async () => {
-                  await updateMediaAlt(sel.id, alt);
-                  setItems((x) => x.map((m) => (m.id === sel.id ? { ...m, alt } : m)));
-                  setSel({ ...sel, alt });
-                  setMsg('حُفظ');
+                  try {
+                    await store.updateMedia(sel.id, alt);
+                    setSel({ ...sel, alt });
+                    setMsg('حُفظ');
+                  } catch (e) {
+                    setMsg(e instanceof Error ? e.message : 'تعذر الحفظ');
+                  }
                 })
               }
             >
@@ -97,16 +100,14 @@ export function MediaLibrary({ initial }: { initial: Media[] }) {
               disabled={pending}
               onClick={() =>
                 start(async () => {
-                  if (!confirm('حذف الملف نهائياً؟')) return;
-                  let r = await deleteMedia(sel.id);
-                  if (!r.ok && r.error.includes('مستخدم')) {
-                    if (!confirm(r.error + '\n\nحذف رغم ذلك؟')) return;
-                    r = await deleteMedia(sel.id, true);
-                  }
-                  if (r.ok) {
-                    setItems((x) => x.filter((m) => m.id !== sel.id));
+                  const used = store.mediaUsage(sel.id);
+                  if (!confirm(used ? `هذا الملف مستخدم في ${used} مكان وسيُزال منها. حذف نهائياً؟` : 'حذف الملف نهائياً؟')) return;
+                  try {
+                    await store.deleteMedia(sel.id);
                     setSel(null);
-                  } else setMsg(r.error);
+                  } catch (e) {
+                    setMsg(e instanceof Error ? e.message : 'تعذر الحذف');
+                  }
                 })
               }
             >

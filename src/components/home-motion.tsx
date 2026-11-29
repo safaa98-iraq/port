@@ -1,5 +1,5 @@
 'use client';
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
@@ -44,7 +44,8 @@ function splitWords(root: HTMLElement) {
 }
 
 export default function HomeMotion() {
-  useEffect(() => {
+  // Layout effect + rendered first: GSAP pins must be reverted before React removes the pinned sections.
+  useLayoutEffect(() => {
     const html = document.documentElement;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const $ = (s: string) => document.querySelector(s) as HTMLElement;
