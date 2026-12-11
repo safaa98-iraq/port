@@ -1,0 +1,11 @@
+:HL["/port/_next/static/chunks/1q9di3q_8d-y6.css","style"]
+:HL["/port/_next/static/chunks/0p65smpj9knsx.css","style"]
+:HL["/port/_next/static/media/zain_300_normal-s.p.07qa51_w7w48o.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/port/_next/static/media/zain_400_normal-s.p.3745pubj_q9ot.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/port/_next/static/media/zain_700_normal-s.p.2i811fh99yryr.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/port/_next/static/media/zain_800_normal-s.p.0w94wh5a0h331.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+4:[["children",{"s":"__PAGE__","h":160}]]
+3:[["children",{"s":{"n":"slug","t":"d","k":"yameen","s":[]},"h":65632,"c":"$Q4"}]]
+2:[["children",{"s":"projects","h":131168,"c":"$Q3"}]]
+1:[["children",{"s":"(site)","h":131168,"c":"$Q2"}]]
+0:{"b":"oj5eOO6SFhsuOD2GnUlkB","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
