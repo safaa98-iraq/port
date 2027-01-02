@@ -1,0 +1,6 @@
+User-Agent: *
+Allow: /
+Disallow: /port/admin/
+
+Host: https://safaa98-iraq.github.io/port/
+Sitemap: https://safaa98-iraq.github.io/port/sitemap.xml
